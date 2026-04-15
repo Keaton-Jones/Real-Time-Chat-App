@@ -1,0 +1,56 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+<div class="row mt-4">
+    <div class="col-12 col-md-8 col-lg-6 mx-auto">
+        <h1 class="mb-4">Register</h1>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">Email</label>
+                <input asp-for="Input.Email" class="form-control" placeholder="Enter your email" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Username" class="form-label">Username</label>
+                <input asp-for="Input.Username" class="form-control" placeholder="Enter your username" />
+                <span asp-validation-for="Input.Username" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">Password</label>
+                <div class="input-group">
+                    <input asp-for="Input.Password" class="form-control" placeholder="Enter your password" type="password" id="registerPassword" />
+                    <button class="btn btn-outline-secondary" type="button" data-toggle-password="registerPassword">Show</button>
+                </div>
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.ConfirmPassword" class="form-label">Confirm Password</label>
+                <div class="input-group">
+                    <input asp-for="Input.ConfirmPassword" class="form-control" placeholder="Confirm your password" type="password" id="registerConfirmPassword" />
+                    <button class="btn btn-outline-secondary" type="button" data-toggle-password="registerConfirmPassword">Show</button>
+                </div>
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary me-2">Create account</button>
+            <a href="/Auth/Login" class="btn btn-outline-secondary">Login</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll("[data-toggle-password]").forEach((button) => {
+            button.addEventListener("click", () => {
+                const inputId = button.getAttribute("data-toggle-password");
+                const passwordInput = document.getElementById(inputId);
+                const showing = passwordInput.type === "text";
+                passwordInput.type = showing ? "password" : "text";
+                button.textContent = showing ? "Show" : "Hide";
+            });
+        });
+    </script>
+}

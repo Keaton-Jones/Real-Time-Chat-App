@@ -1,0 +1,61 @@
+# -----------------------------
+# Sensitive files and secrets
+# -----------------------------
+.env
+.env.*
+!.env.example
+
+secrets.json
+secrets.*.json
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+
+*.key
+*.pem
+*.p12
+*.pfx
+*.cer
+*.crt
+*.snk
+*.jks
+
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+
+.npmrc
+.yarnrc
+
+*.sqlite
+*.sqlite3
+*.db
+*.mdb
+*.sql
+*.bak
+*.dump
+
+*.log
+logs/
+
+# -----------------------------
+# ASP.NET / .NET build artifacts
+# -----------------------------
+bin/
+obj/
+build-tmp/
+
+# -----------------------------
+# User/IDE-specific local files
+# -----------------------------
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+
+.DS_Store
+Thumbs.db
