@@ -29,3 +29,127 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+.remember-me-checkbox {
+  border-color: #000;
+}
+
+.chat-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1rem;
+  height: calc(100vh - 220px);
+  min-height: 520px;
+}
+
+.chat-conversation-panel,
+.chat-list-panel {
+  background: #fff;
+  border: 1px solid #e3e7eb;
+  border-radius: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-conversation-header,
+.chat-list-header {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #e9ecef;
+  background: #f8f9fa;
+}
+
+.chat-title {
+  font-size: 1.1rem;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 1rem;
+  overflow-y: auto;
+  background: #f4f7fb;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.chat-empty-state {
+  color: #6c757d;
+  text-align: center;
+  margin-top: 2rem;
+}
+
+.chat-message {
+  max-width: 70%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.7rem;
+  font-size: 0.95rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.chat-message small {
+  display: block;
+  color: #6c757d;
+  font-size: 0.75rem;
+}
+
+.chat-message.theirs {
+  background: #ffffff;
+  align-self: flex-start;
+}
+
+.chat-message.mine {
+  background: #dbeafe;
+  align-self: flex-end;
+}
+
+.chat-composer {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border-top: 1px solid #e9ecef;
+  background: #fff;
+}
+
+.chat-list {
+  overflow-y: auto;
+}
+
+.chat-list-item {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #edf0f2;
+  background: #fff;
+  text-align: left;
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+}
+
+.chat-list-item:hover {
+  background: #f8f9fa;
+}
+
+.chat-list-item.active {
+  background: #e7f1ff;
+}
+
+@media (max-width: 991.98px) {
+  .chat-layout {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 0;
+  }
+
+  .chat-list-panel {
+    order: -1;
+    max-height: 280px;
+  }
+
+  .chat-conversation-panel {
+    min-height: 460px;
+  }
+
+  .chat-message {
+    max-width: 85%;
+  }
+}

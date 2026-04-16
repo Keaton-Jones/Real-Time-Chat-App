@@ -118,4 +118,16 @@ public class AuthController : Controller
         return true;
     }
 
+    public bool RememberUser(string username, string password)
+    {
+        return true;
+        }
+
+        public bool ForgetUser()
+        {
+            return true;
+        }
+
+
+
 }

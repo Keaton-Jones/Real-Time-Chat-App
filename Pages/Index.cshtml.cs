@@ -12,8 +12,12 @@ public class IndexModel : PageModel
         _logger = logger;
     }
 
-    public void OnGet()
+    public IActionResult OnGet()
     {
-
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToPage("/Home/Chats");
+        }
+        return Page();
     }
 }

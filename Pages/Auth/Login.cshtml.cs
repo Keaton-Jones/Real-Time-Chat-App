@@ -25,9 +25,6 @@ public class LoginModel : PageModel
     [BindProperty]
     public LoginInput Input { get; set; } = new();
 
-    [TempData]
-    public string? SuccessMessage { get; set; }
-
     public IActionResult OnGet()
     {
         if (User.Identity?.IsAuthenticated == true)
@@ -86,9 +83,18 @@ public class LoginModel : PageModel
             new(ClaimTypes.Email, user.UserEmail)
         };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        var authProperties = new AuthenticationProperties
+        {
+            IsPersistent = Input.RememberMe
+        };
+        if (Input.RememberMe)
+        {
+            authProperties.ExpiresUtc = DateTimeOffset.UtcNow.AddDays(30);
+        }
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(identity));
+            new ClaimsPrincipal(identity),
+            authProperties);
 
         return RedirectToPage("/Home/Chats");
     }
@@ -100,5 +106,7 @@ public class LoginModel : PageModel
 
         [Required(ErrorMessage = "Password is required.")]
         public string Password { get; set; } = string.Empty;
+
+        public bool RememberMe { get; set; }
     }
 }

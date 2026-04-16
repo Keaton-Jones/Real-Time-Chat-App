@@ -6,10 +6,6 @@
 <div class="row mt-4">
     <div class="col-12 col-md-8 col-lg-6 mx-auto">
         <h1 class="mb-4">Login</h1>
-        @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
-        {
-            <div class="alert alert-success" role="alert">@Model.SuccessMessage</div>
-        }
         <form method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
             <div class="mb-3">
@@ -24,6 +20,11 @@
                     <button class="btn btn-outline-secondary" type="button" data-toggle-password="loginPassword">Show</button>
                 </div>
                 <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.RememberMe" class="form-label">Remember Me    </label>
+                <input asp-for="Input.RememberMe" class="form-check-input remember-me-checkbox">
+                <span asp-validation-for="Input.RememberMe" class="text-danger"></span>
             </div>
             <button type="submit" class="btn btn-primary me-2">Login</button>
             <a href="/Auth/Register" class="btn btn-outline-secondary">Register</a>

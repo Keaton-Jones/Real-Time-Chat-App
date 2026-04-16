@@ -3,5 +3,104 @@
 @{
     ViewData["Title"] = "Chats";
 }
-<h1>Chats</h1>
-<p>Welcome to the chats page.</p>
+<div class="chat-layout">
+    <section class="chat-conversation-panel">
+        <header class="chat-conversation-header">
+            <div>
+                <h1 class="chat-title mb-0" id="activeChatName">Select a chat</h1>
+                <small class="text-muted" id="activeChatStatus">No conversation selected</small>
+            </div>
+        </header>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-empty-state">
+                No messages yet.
+            </div>
+        </div>
+
+        <div class="chat-composer">
+            <input type="text" class="form-control" placeholder="Type a message" />
+            <button type="button" class="btn btn-primary">Send</button>
+        </div>
+    </section>
+
+    <aside class="chat-list-panel">
+        <div class="chat-list-header">
+            <h2 class="h5 mb-0">Your chats</h2>
+        </div>
+        <div class="chat-list" id="chatList"></div>
+    </aside>
+</div>
+
+@section Scripts {
+    <script>
+        const chats = [];
+
+        const chatListEl = document.getElementById("chatList");
+        const messagesEl = document.getElementById("chatMessages");
+        const nameEl = document.getElementById("activeChatName");
+        const statusEl = document.getElementById("activeChatStatus");
+
+        let selectedChatId = null;
+
+        function renderChatList() {
+            chatListEl.innerHTML = "";
+
+            if (!chats.length) {
+                chatListEl.innerHTML = `<div class="chat-empty-state p-3">No chats yet.</div>`;
+                return;
+            }
+
+            chats.forEach((chat) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = `chat-list-item ${chat.id === selectedChatId ? "active" : ""}`;
+                button.innerHTML = `
+                    <div class="chat-list-item-top">
+                        <strong>${chat.name}</strong>
+                    </div>
+                    <small class="text-muted">${chat.preview}</small>
+                `;
+                button.addEventListener("click", () => {
+                    selectedChatId = chat.id;
+                    renderChatList();
+                    renderConversation();
+                });
+                chatListEl.appendChild(button);
+            });
+        }
+
+        function renderConversation() {
+            const active = chats.find((chat) => chat.id === selectedChatId);
+
+            if (!active) {
+                nameEl.textContent = "Select a chat";
+                statusEl.textContent = "No conversation selected";
+                messagesEl.innerHTML = `<div class="chat-empty-state">No messages yet.</div>`;
+                return;
+            }
+
+            nameEl.textContent = active.name;
+            statusEl.textContent = active.status;
+            messagesEl.innerHTML = "";
+
+            active.messages.forEach((message) => {
+                const wrapper = document.createElement("div");
+                wrapper.className = `chat-message ${message.sender === "me" ? "mine" : "theirs"}`;
+                wrapper.innerHTML = `
+                    <p class="mb-1">${message.text}</p>
+                    <small>${message.time}</small>
+                `;
+                messagesEl.appendChild(wrapper);
+            });
+
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        if (chats.length) {
+            selectedChatId = chats[0].id;
+        }
+        renderChatList();
+        renderConversation();
+    </script>
+}
