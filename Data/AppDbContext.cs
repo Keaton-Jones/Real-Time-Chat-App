@@ -9,6 +9,7 @@ public class AppDbContext : DbContext
 
     public DbSet<Users> Users => Set<Users>();
     public DbSet<Friends> Friends => Set<Friends>();
+    public DbSet<Chats> Chats => Set<Chats>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -24,6 +25,16 @@ public class AppDbContext : DbContext
             .HasOne(f => f.Friend)
             .WithMany()
             .HasForeignKey(f => f.FriendUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Chats>()
+            .HasOne(c => c.User)
+            .WithMany()
+            .HasForeignKey(c => c.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Chats>()
+            .HasOne(c => c.Friend)
+            .WithMany()
+            .HasForeignKey(c => c.FriendId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

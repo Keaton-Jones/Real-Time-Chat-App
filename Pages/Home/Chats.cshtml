@@ -19,8 +19,8 @@
         </div>
 
         <div class="chat-composer">
-            <input type="text" class="form-control" placeholder="Type a message" />
-            <button type="button" class="btn btn-primary">Send</button>
+            <input type="text" class="form-control" placeholder="Type a message" id="messageInput" />
+            <button type="button" class="btn btn-primary" id="sendButton">Send</button>
         </div>
     </section>
 
@@ -33,15 +33,45 @@
 </div>
 
 @section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/9.0.6/signalr.min.js" integrity="sha512-kkMt8UThSmWcdXLYFaGZ/U6vyWSNLZMUWQ5SMeF80pGqrEkH5ei9D/3MbVQpB8p7D5C3A4vlX7BpsWTT2BfB6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script>
+        const connection = new signalR.HubConnectionBuilder().withUrl("/notificationHub").build();
+        const currentUserId = '@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "")';
+        const sidebarFriends = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            Model.SidebarFriends,
+            new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
         const chats = [];
-
         const chatListEl = document.getElementById("chatList");
         const messagesEl = document.getElementById("chatMessages");
         const nameEl = document.getElementById("activeChatName");
         const statusEl = document.getElementById("activeChatStatus");
+        const messageInputEl = document.getElementById("messageInput");
+        const sendButtonEl = document.getElementById("sendButton");
 
         let selectedChatId = null;
+
+        function ensureChat(userId) {
+            let chat = chats.find((item) => item.id === userId);
+            if (!chat) {
+                chat = {
+                    id: userId,
+                    name: `User ${String(userId).slice(0, 8)}`,
+                    preview: "",
+                    messages: [],
+                    status: "Online"
+                };
+                chats.push(chat);
+            }
+            return chat;
+        }
+
+        function hydrateFriends() {
+            for (const friend of sidebarFriends) {
+                const chat = ensureChat(String(friend.id));
+                chat.name = friend.name || chat.name;
+                chat.status = friend.status || chat.status;
+            }
+        }
 
         function renderChatList() {
             chatListEl.innerHTML = "";
@@ -97,10 +127,96 @@
             messagesEl.scrollTop = messagesEl.scrollHeight;
         }
 
-        if (chats.length) {
-            selectedChatId = chats[0].id;
+        function loadMessages(userId) {
+            if (!userId) return;
+            connection.invoke("GetMessages", userId);
         }
+
+        sendButtonEl.addEventListener("click", () => {
+            const text = messageInputEl.value.trim();
+            if (!selectedChatId || !text) return;
+
+            connection.invoke("SendMessage", selectedChatId, text);
+
+            const chat = ensureChat(selectedChatId);
+            chat.preview = text;
+            chat.messages.push({
+                text,
+                time: new Date().toLocaleTimeString(),
+                sender: "me"
+            });
+
+            messageInputEl.value = "";
+            renderChatList();
+            renderConversation();
+        });
+
+        connection.on("ReceiveMessage", (userId, message) => {
+            const chat = ensureChat(String(userId));
+            chat.preview = message;
+            chat.messages.push({
+                text: message,
+                time: new Date().toLocaleTimeString(),
+                sender: "theirs"
+            });
+
+            if (!selectedChatId) {
+                selectedChatId = chat.id;
+            }
+
+            renderChatList();
+            renderConversation();
+        });
+
+        connection.on("GetChats", (chatRows) => {
+            chats.length = 0;
+            hydrateFriends();
+
+            for (const row of chatRows) {
+                const userId = String(row.userId ?? row.UserId ?? "");
+                const friendId = String(row.friendId ?? row.FriendId ?? "");
+                const message = row.message ?? row.Message ?? "";
+
+                if (!userId || !friendId) continue;
+
+                const otherId = userId === currentUserId ? friendId : userId;
+                const chat = ensureChat(otherId);
+                if (message) {
+                    chat.preview = message;
+                }
+            }
+
+            if (!selectedChatId && chats.length) {
+                selectedChatId = chats[0].id;
+                loadMessages(selectedChatId);
+            }
+
+            renderChatList();
+            renderConversation();
+        });
+
+        connection.on("GetMessages", (messages) => {
+            if (!selectedChatId) return;
+
+            const chat = ensureChat(selectedChatId);
+            chat.messages = (messages ?? []).map((m) => {
+                const senderId = String(m.userId ?? m.UserId ?? "");
+                return {
+                    text: m.message ?? m.Message ?? "",
+                    time: new Date(m.timestamp ?? m.Timestamp ?? Date.now()).toLocaleTimeString(),
+                    sender: senderId === currentUserId ? "me" : "theirs"
+                };
+            });
+
+            chat.preview = chat.messages.length ? chat.messages[chat.messages.length - 1].text : chat.preview;
+            renderChatList();
+            renderConversation();
+        });
+
+        connection.start()
+            .then(() => connection.invoke("GetChats"))
+            .catch((err) => console.error("SignalR connection failed:", err));
+
         renderChatList();
-        renderConversation();
     </script>
 }

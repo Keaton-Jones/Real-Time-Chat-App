@@ -12,4 +12,9 @@ public class Users
     public string UserStatus { get; set; } = "active";
     public DateTime UserCreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UserUpdatedAt { get; set; } = DateTime.UtcNow;
+
+    public static implicit operator Users?(string? v)
+    {
+        throw new NotImplementedException();
+    }
 }
