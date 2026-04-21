@@ -1,0 +1,46 @@
+@page
+@model RequestsModel
+@{
+    ViewData["Title"] = "Requests";
+}
+
+<h1>@ViewData["Title"]</h1>
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            @if (!Model.Friends.Any())
+            {
+                <p>No pending friend requests.</p>
+            }
+            else
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var request in Model.Friends)
+                        {
+                            <tr>
+                                <td>@request.User.UserName (@request.User.UserEmail)</td>
+                                <td class="d-flex gap-2">
+                                    <form method="post" asp-page-handler="Accept">
+                                        <input type="hidden" name="requestId" value="@request.Id" />
+                                        <button type="submit" class="btn btn-primary">Accept</button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Reject">
+                                        <input type="hidden" name="requestId" value="@request.Id" />
+                                        <button type="submit" class="btn btn-danger">Reject</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

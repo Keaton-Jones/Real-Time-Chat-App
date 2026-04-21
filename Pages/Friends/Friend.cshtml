@@ -1,0 +1,20 @@
+﻿@page
+@model FriendModel
+@{
+    ViewData["Title"] = "Friend";
+}
+<h1>@ViewData["Title"]</h1>
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="form-group">
+                    <label asp-for="FriendId">Add Friend</label>
+                    <input asp-for="FriendId" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary mt-2">Add Friend</button>
+            </form>
+        </div>
+    </div>
+</div>
