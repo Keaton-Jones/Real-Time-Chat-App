@@ -20,12 +20,14 @@ public class ChatsModel : PageModel
 
     public async Task OnGetAsync()
     {
+        // Sidebar is user-specific, so we read current user id from auth claims.
         var currentUserIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!Guid.TryParse(currentUserIdValue, out var currentUserId))
         {
             return;
         }
 
+        // Load accepted relationships where current user is either side.
         var friends = await _context.Friends
             .Include(f => f.User)
             .Include(f => f.Friend)
@@ -34,6 +36,7 @@ public class ChatsModel : PageModel
                 (f.UserId == currentUserId || f.FriendUserId == currentUserId))
             .ToListAsync();
 
+        // Normalize each relationship to "the other person" for the chat sidebar.
         SidebarFriends = friends
             .Select(f =>
             {

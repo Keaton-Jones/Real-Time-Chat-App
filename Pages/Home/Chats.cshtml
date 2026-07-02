@@ -35,11 +35,15 @@
 @section Scripts {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/9.0.6/signalr.min.js" integrity="sha512-kkMt8UThSmWcdXLYFaGZ/U6vyWSNLZMUWQ5SMeF80pGqrEkH5ei9D/3MbVQpB8p7D5C3A4vlX7BpsWTT2BfB6A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script>
+        // Open SignalR connection to the chat hub endpoint.
         const connection = new signalR.HubConnectionBuilder().withUrl("/notificationHub").build();
+        // Current user id from server-rendered claims, used for sender direction checks.
         const currentUserId = '@(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "")';
+        // Friends are preloaded server-side so sidebar can show contacts with no chat history.
         const sidebarFriends = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
             Model.SidebarFriends,
             new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
+        // In-memory client state for chat list + messages.
         const chats = [];
         const chatListEl = document.getElementById("chatList");
         const messagesEl = document.getElementById("chatMessages");
@@ -50,6 +54,7 @@
 
         let selectedChatId = null;
 
+        // Ensure a chat entry exists in state and return it.
         function ensureChat(userId) {
             let chat = chats.find((item) => item.id === userId);
             if (!chat) {
@@ -65,6 +70,7 @@
             return chat;
         }
 
+        // Seed sidebar with accepted friends even if no messages exist yet.
         function hydrateFriends() {
             for (const friend of sidebarFriends) {
                 const chat = ensureChat(String(friend.id));
@@ -73,6 +79,7 @@
             }
         }
 
+        // Render right-hand chat list.
         function renderChatList() {
             chatListEl.innerHTML = "";
 
@@ -100,6 +107,7 @@
             });
         }
 
+        // Render left conversation panel for currently selected chat.
         function renderConversation() {
             const active = chats.find((chat) => chat.id === selectedChatId);
 
@@ -127,11 +135,13 @@
             messagesEl.scrollTop = messagesEl.scrollHeight;
         }
 
+        // Ask server for full message history with selected user.
         function loadMessages(userId) {
             if (!userId) return;
             connection.invoke("GetMessages", userId);
         }
 
+        // Send a message: push to server and optimistically render locally.
         sendButtonEl.addEventListener("click", () => {
             const text = messageInputEl.value.trim();
             if (!selectedChatId || !text) return;
@@ -151,6 +161,7 @@
             renderConversation();
         });
 
+        // Live incoming message event from hub.
         connection.on("ReceiveMessage", (userId, message) => {
             const chat = ensureChat(String(userId));
             chat.preview = message;
@@ -168,6 +179,7 @@
             renderConversation();
         });
 
+        // Initial (or refreshed) chat rows from server for sidebar previews.
         connection.on("GetChats", (chatRows) => {
             chats.length = 0;
             hydrateFriends();
@@ -195,6 +207,7 @@
             renderConversation();
         });
 
+        // Full conversation payload returned by GetMessages.
         connection.on("GetMessages", (messages) => {
             if (!selectedChatId) return;
 
@@ -213,6 +226,7 @@
             renderConversation();
         });
 
+        // Start realtime connection and fetch initial chat list.
         connection.start()
             .then(() => connection.invoke("GetChats"))
             .catch((err) => console.error("SignalR connection failed:", err));
